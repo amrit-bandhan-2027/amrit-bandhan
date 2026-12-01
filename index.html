@@ -22,7 +22,8 @@ dialog{width:min(94vw,520px);max-height:90vh;overflow:auto}dialog::backdrop{back
 footer{text-align:center;color:var(--mut);padding:18px}
 @media print{.top{position:static}.btns,.bar,.filters,dialog,.no-print{display:none!important}body,.box,.entry,.hero,.stat{background:#fff;color:#000}}
 </style></head><body>
-<div class="top"><div class="wrap"><div><h1 id="title"></h1><small id="sub"></small></div><div class="r"><span class="badge" id="badge" hidden>ADMIN</span><button id="login">Admin login</button><button id="cfg" hidden>⚙</button><button id="quick" hidden aria-label="Add">＋</button></div></div></div>
+<div class="top"><div class="wrap"><img id="logo" hidden alt="" style="height:46px;width:46px;border-radius:10px;object-fit:cover;background:#fff"><div><h1 id="title"></h1><small id="sub"></small></div><div class="r"><span class="badge" id="badge" hidden>ADMIN</span><button id="login">Admin login</button><button id="cfg" hidden>⚙</button><button id="quick" hidden aria-label="Add">＋</button></div></div></div>
+<img id="banner" hidden alt="" style="width:100%;max-height:260px;object-fit:cover;display:block">
 <div class="notice" id="notice" hidden></div>
 <div class="wrap">
 <div class="hero"><small id="lHero"></small><h2 id="balance"></h2><small id="totals"></small></div>
@@ -41,7 +42,7 @@ footer{text-align:center;color:var(--mut);padding:18px}
 const $=id=>document.getElementById(id);
 const LB=[['title','Site title','अमृत बंधन 2027'],['sub','Subtitle','जमा-खर्च ट्रॅकर • आर्य वैश्य स्नेह मंडळ'],['org','Organization (WhatsApp report)','आर्य वैश्य स्नेह मंडळ, चंद्रपूर'],['hero','Balance label','एकूण शिल्लक'],['jama','Jama card label','एकूण जमा'],['kharch','Kharch card label','एकूण खर्च'],['entries','Word for “entries”','नोंदी'],['add','Add button','＋ नवीन नोंद'],['sum','Summary box title','WhatsApp ग्रुप सारांश'],['sumHint','Summary box hint','ग्रुपला टाकण्यासाठी कॉपी करा'],['copy','Copy button','कॉपी करा'],['copied','Copied message','कॉपी केले.'],['filter','Filter box title','फिल्टर व शोध'],['search','Search placeholder','शोधा…'],['allT','All types','सर्व प्रकार'],['allC','All categories','सर्व Category'],['allP','All payments','सर्व Payment'],['edit','Edit button','बदला'],['del','Delete button','काढा'],['empty','No results text','नोंदी सापडल्या नाहीत.'],['editT','Add dialog title','नवीन नोंद'],['footer','Footer (one line per row)','🙏 आर्य वैश्य स्नेह मंडळ, चंद्रपूर 🙏\nअमृत बंधन 2027 • जमाखर्च']];
 const CFG={url:'https://zfjsltvivhorplqtqkjy.supabase.co',key:'sb_publishable_rX2nkH8wh81ElGuQN70BGQ_JJ3GVwe9'}; // <-- paste your Supabase values here
-const DEF_S={acc:'#c2410c',notice:'',showSummary:true,showExport:true,types:{Jama:['Sponsorship','Registration Fee 500','Donation','Stall Booking','Other Jama'],Kharch:['Decoration Dome','Chairs Tables','Printing','Food','Sound LED','Mandap','Transport','Pooja Samagri','Other Kharch']},payments:['SBI','Kanyaka Bank','Cash','UPI','Other'],l:{}};
+const DEF_S={acc:'#c2410c',notice:'',showSummary:true,showExport:true,types:{Jama:['Sponsorship','Registration Fee 500','Donation','Stall Booking','Other Jama'],Kharch:['Decoration Dome','Chairs Tables','Printing','Food','Sound LED','Mandap','Transport','Pooja Samagri','Other Kharch']},payments:['SBI','Kanyaka Bank','Cash','UPI','Other'],l:{},logo:'',banner:''};
 let D={s:DEF_S,e:[]},admin=false,sb=null;
 const T=k=>D.s.l[k]??LB.find(x=>x[0]===k)[2];
 const cur=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:2});
@@ -67,6 +68,7 @@ function render(){
  document.documentElement.style.setProperty('--acc',s.acc);
  document.title=T('title');$('title').textContent=T('title');$('sub').textContent=T('sub');
  $('notice').hidden=!s.notice;$('notice').textContent=s.notice;
+ for(const[id,u]of[['logo',s.logo],['banner',s.banner]]){$(id).hidden=!u;if(u)$(id).src=u}
  $('lHero').textContent=T('hero');$('lJama').textContent=T('jama');$('lKharch').textContent=T('kharch');
  $('add').textContent=T('add');$('lSum').textContent=T('sum');$('lSumHint').textContent=T('sumHint');$('copy').textContent=T('copy');
  $('lFilter').textContent=T('filter');$('search').placeholder=T('search');
@@ -118,16 +120,27 @@ $('cfg').onclick=()=>{const s=D.s,box=$('sfields');box.replaceChildren();
   field('Jama categories (comma separated)','c_jama',s.types.Jama.join(', '),2),
   field('Kharch categories','c_kharch',s.types.Kharch.join(', '),3),
   field('Payment methods','c_pay',s.payments.join(', '),2));
+ const imgField=(label,name,cur)=>{const L=document.createElement('label');L.append(label+(cur?' (one is set)':''));const i=document.createElement('input');i.type='file';i.accept='image/*';i.name=name;L.append(i);if(cur){const r=document.createElement('label');r.className='chk';const c=document.createElement('input');c.type='checkbox';c.name=name+'_rm';r.append(c,'Remove current image');L.append(r)}return L};
+ box.append(imgField('Logo image (small, shown beside the title)','logo',s.logo),imgField('Banner image (wide, shown under the header)','banner',s.banner));
  for(const[k,d,def]of LB)box.append(field(d,'l_'+k,T(k),k==='footer'?3:0));
  for(const[k,d]of[['showSummary','Show WhatsApp summary box'],['showExport','Show export buttons']]){
   const L=document.createElement('label');L.className='chk';const i=document.createElement('input');i.type='checkbox';i.name=k;i.checked=s[k];L.append(i,d);box.append(L)}
  $('settings').showModal()};
 $('scancel').onclick=()=>$('settings').close();
-$('sform').onsubmit=ev=>{ev.preventDefault();const f=ev.target.elements,l={};
+$('sform').onsubmit=async ev=>{ev.preventDefault();const f=ev.target.elements,l={};
  for(const[k,,def]of LB){const v=f['l_'+k].value;if(v!==def&&v.trim())l[k]=v}
  const s={acc:f.acc.value,notice:f.notice.value.trim(),showSummary:f.showSummary.checked,showExport:f.showExport.checked,
   types:{Jama:list(f.c_jama.value),Kharch:list(f.c_kharch.value)},payments:list(f.c_pay.value),l};
- $('settings').close();saveSettings(s)};
+ const btn=ev.submitter;if(btn)btn.disabled=true;
+ try{
+  const img=async(name,cur,max)=>{if(f[name+'_rm']?.checked)return '';const file=f[name].files[0];if(!file)return cur||'';
+   const blob=await shrink(file,max),path=name+'-'+Date.now()+'.jpg';
+   const{error}=await sb.storage.from('site-images').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+   return sb.storage.from('site-images').getPublicUrl(path).data.publicUrl};
+  s.logo=await img('logo',D.s.logo,256);s.banner=await img('banner',D.s.banner,1600);
+  $('settings').close();await saveSettings(s);
+ }catch(e){fail(e)}finally{if(btn)btn.disabled=false}};
+function shrink(file,max){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('Image error')),'image/jpeg',.85)};im.onerror=()=>rej(new Error('Cannot read this image'));im.src=u})}
 for(const id of['search','typeFilter','categoryFilter','paymentFilter'])$(id).addEventListener('input',render);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('summary').value);$('status').textContent=T('copied')}catch{$('summary').select();$('status').textContent='Ctrl+C'}};
 $('whatsapp').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent($('summary').value),'_blank','noopener');
