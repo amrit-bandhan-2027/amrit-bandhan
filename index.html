@@ -1,0 +1,157 @@
+<!doctype html><html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Jama Kharch</title>
+<style>
+:root{--acc:#c2410c;--bg:#fbf6ee;--fg:#2b2118;--card:#fff;--line:#eadfce;--inp:#f7f0e4;--mut:#7a6a58;--in:#15803d;--out:#c2301f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1812;--fg:#fbefdc;--card:#27211a;--line:#443a2d;--inp:#312a21;--mut:#b9a993;--in:#4ade80;--out:#ff8a78}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif}[hidden]{display:none!important}
+.top{background:var(--acc);color:#fff;position:sticky;top:0;z-index:2;padding-top:env(safe-area-inset-top,0px)}
+.wrap{max-width:900px;margin:auto;padding:14px 16px}.top .wrap{display:flex;align-items:center;gap:12px}.top h1{font-size:21px;margin:0}.top small{opacity:.85}.r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.notice{background:#fde68a;color:#451a03;padding:10px 16px;text-align:center;font-weight:600}
+h2,h3,p{margin:0 0 6px}small,label{color:var(--mut)}
+.hero{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--acc);border-radius:16px;padding:20px;margin:16px 0}.hero h2{font-size:clamp(34px,8vw,56px);color:var(--acc)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.stat h2{font-size:26px}
+.box,dialog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;color:var(--fg)}
+.row3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wide{grid-column:1/-1}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--inp);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}button{cursor:pointer;font-weight:650}textarea{width:100%;resize:vertical}input[type=color]{padding:2px;height:42px;width:100%}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+label{display:grid;gap:4px;margin:8px 0;font-size:14px}label.chk{display:flex;gap:8px;align-items:center}label.chk input{width:auto}
+dialog{width:min(94vw,520px);max-height:90vh;overflow:auto}dialog::backdrop{background:#0008}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;border-left:6px solid var(--out)}.entry.J{border-left-color:var(--in)}
+.line{display:flex;justify-content:space-between;gap:10px;align-items:start}.amt{font-weight:800;white-space:nowrap;color:var(--out)}.J .amt{color:var(--in)}
+.btns{display:flex;gap:8px;margin-top:8px}.badge{background:#fde68a;color:#451a03;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:800}
+footer{text-align:center;color:var(--mut);padding:18px}
+@media print{.top{position:static}.btns,.bar,.filters,dialog,.no-print{display:none!important}body,.box,.entry,.hero,.stat{background:#fff;color:#000}}
+</style></head><body>
+<div class="top"><div class="wrap"><div><h1 id="title"></h1><small id="sub"></small></div><div class="r"><span class="badge" id="badge" hidden>ADMIN</span><button id="login">Admin login</button><button id="cfg" hidden>⚙</button><button id="quick" hidden aria-label="Add">＋</button></div></div></div>
+<div class="notice" id="notice" hidden></div>
+<div class="wrap">
+<div class="hero"><small id="lHero"></small><h2 id="balance"></h2><small id="totals"></small></div>
+<div class="stats"><div class="stat"><small id="lJama"></small><h2 id="income" style="color:var(--in)"></h2><small id="inCount"></small></div><div class="stat"><small id="lKharch"></small><h2 id="expense" style="color:var(--out)"></h2><small id="outCount"></small></div></div>
+<div class="row3 bar no-print" id="bar" style="margin-bottom:14px"><button class="pri wide" id="add" hidden></button><button id="whatsapp">WhatsApp</button><button id="csv">CSV</button><button id="print">PDF</button><button id="txt">TXT</button></div>
+<div class="box" id="sumBox"><div class="line"><div><h3 id="lSum"></h3><small id="lSumHint"></small></div><button id="copy"></button></div><textarea readonly id="summary" rows="7" style="margin-top:8px"></textarea><small id="status" aria-live="polite"></small></div>
+<div class="box filters"><h3 id="lFilter"></h3><div class="row3"><input class="wide" id="search" aria-label="search"><select id="typeFilter" aria-label="Type"></select><select id="categoryFilter" aria-label="Category"></select><select class="wide" id="paymentFilter" aria-label="Payment"></select></div></div>
+<div id="entries"></div><footer id="footer"></footer></div>
+
+<dialog id="editor"><form id="form"><h3 id="edTitle"></h3><input type="hidden" name="id"><label>Date<input name="date" type="date" required></label><label>Type<select name="type" id="entryType"></select></label><label>Category<select name="category" id="entryCategory"></select></label><label>Amount ₹<input name="amount" type="number" min=".01" step=".01" required></label><label>Payment<select name="payment" id="entryPayment"></select></label><label>Remark<textarea name="remark" rows="2"></textarea></label><div class="line"><button type="button" id="cancel">Cancel</button><button class="pri">Save</button></div></form></dialog>
+<dialog id="settings"><form id="sform"><h3>Website settings</h3><div id="sfields"></div><div class="line"><button type="button" id="scancel">Cancel</button><button class="pri">Save</button></div></form></dialog>
+
+<dialog id="loginD"><form id="lform"><h3>Admin login</h3><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><small id="lerr"></small><div class="line"><button type="button" id="lcancel">Cancel</button><button class="pri">Login</button></div></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const LB=[['title','Site title','अमृत बंधन 2027'],['sub','Subtitle','जमा-खर्च ट्रॅकर • आर्य वैश्य स्नेह मंडळ'],['org','Organization (WhatsApp report)','आर्य वैश्य स्नेह मंडळ, चंद्रपूर'],['hero','Balance label','एकूण शिल्लक'],['jama','Jama card label','एकूण जमा'],['kharch','Kharch card label','एकूण खर्च'],['entries','Word for “entries”','नोंदी'],['add','Add button','＋ नवीन नोंद'],['sum','Summary box title','WhatsApp ग्रुप सारांश'],['sumHint','Summary box hint','ग्रुपला टाकण्यासाठी कॉपी करा'],['copy','Copy button','कॉपी करा'],['copied','Copied message','कॉपी केले.'],['filter','Filter box title','फिल्टर व शोध'],['search','Search placeholder','शोधा…'],['allT','All types','सर्व प्रकार'],['allC','All categories','सर्व Category'],['allP','All payments','सर्व Payment'],['edit','Edit button','बदला'],['del','Delete button','काढा'],['empty','No results text','नोंदी सापडल्या नाहीत.'],['editT','Add dialog title','नवीन नोंद'],['footer','Footer (one line per row)','🙏 आर्य वैश्य स्नेह मंडळ, चंद्रपूर 🙏\nअमृत बंधन 2027 • जमाखर्च']];
+const CFG={url:'https://zfjsltvivhorplqtqkjy.supabase.co',key:'sb_publishable_rX2nkH8wh81ElGuQN70BGQ_JJ3GVwe9'}; // <-- paste your Supabase values here
+const DEF_S={acc:'#c2410c',notice:'',showSummary:true,showExport:true,types:{Jama:['Sponsorship','Registration Fee 500','Donation','Stall Booking','Other Jama'],Kharch:['Decoration Dome','Chairs Tables','Printing','Food','Sound LED','Mandap','Transport','Pooja Samagri','Other Kharch']},payments:['SBI','Kanyaka Bank','Cash','UPI','Other'],l:{}};
+let D={s:DEF_S,e:[]},admin=false,sb=null;
+const T=k=>D.s.l[k]??LB.find(x=>x[0]===k)[2];
+const cur=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:2});
+const money=n=>cur.format(n),today=()=>new Intl.DateTimeFormat('sv-SE').format(new Date());
+const allCats=()=>Object.values(D.s.types).flat(),list=t=>t.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+function opts(id,vals,ph){const el=$(id),v=el.value;el.replaceChildren(...(ph?[new Option(ph,'')]:[]),...vals.map(x=>new Option(x)));if(vals.includes(v))el.value=v}
+const fail=e=>alert('Error: '+(e?.message||e));
+async function load(){
+ const [a,b]=await Promise.all([sb.from('ledger_entries').select('*').order('date',{ascending:false}).order('created_at',{ascending:false}),sb.from('site_settings').select('data').eq('id',1).maybeSingle()]);
+ if(a.error)return fail(a.error);
+ D={s:{...DEF_S,...(b.data?.data||{})},e:a.data.map(r=>({...r,amount:Number(r.amount)}))};render();
+}
+async function saveEntry(r,isNew){
+ const row={date:r.date,type:r.type,category:r.category,payment:r.payment,amount:r.amount,remark:r.remark||''};
+ const{error}=await(isNew?sb.from('ledger_entries').insert(row):sb.from('ledger_entries').update(row).eq('id',r.id));
+ if(error)return fail(error);await load()}
+async function delEntry(id){const{error}=await sb.from('ledger_entries').delete().eq('id',id);if(error)return fail(error);await load()}
+async function saveSettings(s){const{error}=await sb.from('site_settings').upsert({id:1,data:s});if(error)return fail(error);await load()}
+function setAdmin(v){admin=v;$('login').textContent=v?'Logout':'Admin login';render()}
+function render(){
+ const s=D.s,E=D.e,J=E.filter(i=>i.type==='Jama'),K=E.filter(i=>i.type==='Kharch');
+ const sum=a=>Math.round(a.reduce((t,i)=>t+i.amount,0)*100)/100,inc=sum(J),exp=sum(K),bal=inc-exp;
+ document.documentElement.style.setProperty('--acc',s.acc);
+ document.title=T('title');$('title').textContent=T('title');$('sub').textContent=T('sub');
+ $('notice').hidden=!s.notice;$('notice').textContent=s.notice;
+ $('lHero').textContent=T('hero');$('lJama').textContent=T('jama');$('lKharch').textContent=T('kharch');
+ $('add').textContent=T('add');$('lSum').textContent=T('sum');$('lSumHint').textContent=T('sumHint');$('copy').textContent=T('copy');
+ $('lFilter').textContent=T('filter');$('search').placeholder=T('search');
+ $('footer').replaceChildren(...T('footer').split('\n').flatMap((l,i)=>i?[document.createElement('br'),l]:[l]));
+ const n=T('entries');
+ for(const[k,v]of Object.entries({balance:money(bal),totals:'Jama '+money(inc)+'  •  Kharch '+money(exp),income:money(inc),expense:money(exp),inCount:J.length+' '+n,outCount:K.length+' '+n}))$(k).textContent=v;
+ $('summary').value=['🙏 *'+T('title')+'* 🙏','📅 '+new Intl.DateTimeFormat('mr-IN',{dateStyle:'medium'}).format(new Date()),'━━━━━━━━━━━━━━','💰 *'+T('jama')+'*: '+money(inc),'💸 *'+T('kharch')+'*: '+money(exp),'🏦 *'+T('hero')+'*: '+money(bal),'━━━━━━━━━━━━━━','📊 '+n+': '+E.length+' | Jama: '+J.length+' | Kharch: '+K.length,'🏛️ '+T('org')].join('\n');
+ $('sumBox').hidden=!s.showSummary;
+ for(const id of['whatsapp','csv','print','txt'])$(id).hidden=!s.showExport;
+ for(const id of['badge','cfg','quick','add'])$(id).hidden=!admin;
+ $('bar').hidden=!s.showExport&&!admin;
+ opts('typeFilter',Object.keys(s.types),T('allT'));opts('categoryFilter',allCats(),T('allC'));opts('paymentFilter',s.payments,T('allP'));
+ const f=['type','category','payment'].map(k=>[k,$(k+'Filter').value]),q=$('search').value.trim().toLowerCase();
+ const vis=E.filter(i=>f.every(([k,v])=>!v||i[k]===v)&&Object.values(i).join(' ').toLowerCase().includes(q));
+ $('entries').replaceChildren();if(!vis.length)$('entries').textContent=T('empty');
+ for(const i of vis){
+  const c=document.createElement('div');c.className='entry '+(i.type==='Jama'?'J':'K');
+  const l=document.createElement('div');l.className='line';
+  const h=document.createElement('h3');h.textContent=i.category;
+  const a=document.createElement('span');a.className='amt';a.textContent=(i.type==='Jama'?'+ ':'− ')+money(i.amount);l.append(h,a);
+  const d=document.createElement('small');d.textContent=[i.date,i.type,i.payment].join(' • ');
+  const r=document.createElement('p');r.textContent=i.remark||'';c.append(l,d,r);
+  if(admin){const b=document.createElement('div');b.className='btns';
+   const ed=document.createElement('button');ed.textContent=T('edit');ed.onclick=()=>openEditor(i);
+   const rm=document.createElement('button');rm.textContent=T('del');rm.onclick=()=>{if(confirm('Delete this entry?'))delEntry(i.id)};
+   b.append(ed,rm);c.append(b)}
+  $('entries').append(c)}
+}
+function openEditor(item){
+ const f=$('form');f.reset();$('edTitle').textContent=item?T('edit'):T('editT');
+ opts('entryType',Object.keys(D.s.types));opts('entryPayment',D.s.payments);
+ const t=item?item.type:'Jama';$('entryType').value=t;
+ let cats=D.s.types[t];if(item&&!cats.includes(item.category))cats=[...cats,item.category];opts('entryCategory',cats);
+ if(item){for(const k of['id','date','amount','remark'])f.elements[k].value=item[k]??'';
+  if(!D.s.payments.includes(item.payment))$('entryPayment').append(new Option(item.payment));
+  $('entryCategory').value=item.category;$('entryPayment').value=item.payment}
+ else f.elements.date.value=today();
+ $('editor').showModal();
+}
+$('quick').onclick=$('add').onclick=()=>openEditor();
+$('entryType').onchange=()=>opts('entryCategory',D.s.types[$('entryType').value]);
+$('cancel').onclick=()=>$('editor').close();
+$('form').onsubmit=ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));$('editor').close();saveEntry({...f,amount:Number(f.amount)},!f.id)};
+function field(label,name,val,rows){const L=document.createElement('label');L.append(label);
+ const i=document.createElement(rows?'textarea':'input');i.name=name;if(rows)i.rows=rows;i.value=val;L.append(i);return L}
+$('cfg').onclick=()=>{const s=D.s,box=$('sfields');box.replaceChildren();
+ const col=field('Accent color','acc',s.acc);col.querySelector('input').type='color';box.append(col,
+  field('Announcement banner (empty = hidden)','notice',s.notice,2),
+  field('Jama categories (comma separated)','c_jama',s.types.Jama.join(', '),2),
+  field('Kharch categories','c_kharch',s.types.Kharch.join(', '),3),
+  field('Payment methods','c_pay',s.payments.join(', '),2));
+ for(const[k,d,def]of LB)box.append(field(d,'l_'+k,T(k),k==='footer'?3:0));
+ for(const[k,d]of[['showSummary','Show WhatsApp summary box'],['showExport','Show export buttons']]){
+  const L=document.createElement('label');L.className='chk';const i=document.createElement('input');i.type='checkbox';i.name=k;i.checked=s[k];L.append(i,d);box.append(L)}
+ $('settings').showModal()};
+$('scancel').onclick=()=>$('settings').close();
+$('sform').onsubmit=ev=>{ev.preventDefault();const f=ev.target.elements,l={};
+ for(const[k,,def]of LB){const v=f['l_'+k].value;if(v!==def&&v.trim())l[k]=v}
+ const s={acc:f.acc.value,notice:f.notice.value.trim(),showSummary:f.showSummary.checked,showExport:f.showExport.checked,
+  types:{Jama:list(f.c_jama.value),Kharch:list(f.c_kharch.value)},payments:list(f.c_pay.value),l};
+ $('settings').close();saveSettings(s)};
+for(const id of['search','typeFilter','categoryFilter','paymentFilter'])$(id).addEventListener('input',render);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('summary').value);$('status').textContent=T('copied')}catch{$('summary').select();$('status').textContent='Ctrl+C'}};
+$('whatsapp').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent($('summary').value),'_blank','noopener');
+async function download(ext,content,type){
+ const name='jama-kharch.'+ext;
+ try{const dl=await window.claude?.use('downloads');if(dl){await dl.save({filename:name,data:content});return}}catch{}
+ const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('txt').onclick=()=>download('txt',$('summary').value,'text/plain;charset=utf-8');
+$('print').onclick=()=>window.print();
+$('csv').onclick=()=>{
+ const esc=v=>'"'+(typeof v==='string'&&/^[=+@\-\t\r]/.test(v)?"'"+v:v).toString().replaceAll('"','""')+'"';
+ const rows=[['Date','Type','Category','Amount','Payment','Remark'],...D.e.map(i=>[i.date,i.type,i.category,i.amount,i.payment,i.remark])];
+ download('csv','\uFEFF'+rows.map(r=>r.map(esc).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+render();
+$('login').onclick=async()=>{if(!sb)return;if(admin){await sb.auth.signOut()}else{$('lerr').textContent='';$('loginD').showModal()}};
+$('lcancel').onclick=()=>$('loginD').close();
+$('lform').onsubmit=async ev=>{ev.preventDefault();const f=ev.target.elements;
+ const{error}=await sb.auth.signInWithPassword({email:f.email.value,password:f.password.value});
+ if(error){$('lerr').textContent=error.message;return}f.password.value='';$('loginD').close()};
+(async()=>{
+ if(!window.supabase||CFG.url.startsWith('YOUR')){$('entries').textContent='Setup needed: paste your Supabase URL and anon key into CFG at the top of the script.';return}
+ sb=supabase.createClient(CFG.url,CFG.key);
+ sb.auth.onAuthStateChange((_,s)=>setAdmin(!!s));
+ await load();
+ const{data}=await sb.auth.getSession();setAdmin(!!data.session);
+})();
+</script></body></html>
